@@ -8,6 +8,7 @@ import { PushToggle } from "../../lib/push";
 import { WeeklyStandings } from "../../lib/standings";
 import { HwRow, HwSummary } from "../../lib/homework";
 import { StoreEditor, RewardThumb, useStoreEditor } from "../../lib/storeEditor";
+import { StudyCard } from "../../lib/study";
 import {
   DISPLAY, MONO, CATS, MAXDAY, BLANK, points, MONTHS, iso, pretty, mondayOf,
   RUPEES_PER_BUCK, r1,
@@ -183,9 +184,10 @@ export default function Me() {
       <div style={{ maxWidth: 560, margin: "0 auto", padding: "22px 16px 48px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <Lockup C={C} sub={`Keen · ${MONTHS[cursor.m]}`} />
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", justifyContent: "flex-end" }}>
             <ThemeToggle C={C} dark={dark} setDark={setDark} />
             <button onClick={() => router.push("/feed")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>Feed</button>
+            <button onClick={() => router.push("/study")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>Study</button>
             <button onClick={() => router.push("/rules")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>Rules</button>
             <button onClick={() => router.push("/updates")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>New</button>
             <button onClick={() => router.push("/ideas")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>Ideas</button>
@@ -214,6 +216,7 @@ export default function Me() {
         </h1>
         {student?.schedule ? <div style={{ fontSize: 13.5, color: C.muted, marginTop: 6 }}>{student.schedule}</div> : null}
         <PushToggle C={C} />
+        <StudyCard C={C} studentId={childId} onOpen={() => router.push("/study")} />
 
         <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
           <Stat C={C} label={`Points in ${MONTHS[cursor.m].slice(0, 3)}`} value={monthPoints} big />

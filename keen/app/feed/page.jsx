@@ -167,12 +167,13 @@ export default function Feed() {
       <div style={{ maxWidth: 560, margin: "0 auto", padding: "22px 16px 48px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <Lockup C={C} sub="Class feed" />
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", justifyContent: "flex-end" }}>
             <ThemeToggle C={C} dark={dark} setDark={setDark} />
             <button onClick={() => router.push(isAdmin ? "/teacher" : "/me")}
               style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>
               {isAdmin ? "Points table" : "My Keen"}
             </button>
+            <button onClick={() => router.push("/study")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>Study</button>
             <button onClick={() => router.push("/rules")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>Rules</button>
             <button onClick={() => router.push("/updates")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>New</button>
             <button onClick={() => router.push("/ideas")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>Ideas</button>

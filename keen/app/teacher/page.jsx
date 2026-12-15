@@ -330,9 +330,9 @@ export default function Teacher() {
         <h1 style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.1, margin: "18px 0 0" }}>Keen</h1>
         <div style={{ fontSize: 14, color: C.muted, marginTop: 4 }}>{pretty(date)}</div>
 
-        <div style={{ display: "flex", gap: 6, marginTop: 16 }}>
-          {[["score", "Scoring"], ["rewards", `Store${pendingRedemptions.length ? ` (${pendingRedemptions.length})` : ""}`], ["people", `People${waiting.length ? ` (${waiting.length})` : ""}`]].map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)}
+        <div style={{ display: "flex", gap: 6, marginTop: 16, flexWrap: "wrap" }}>
+          {[["score", "Scoring"], ["rewards", `Store${pendingRedemptions.length ? ` (${pendingRedemptions.length})` : ""}`], ["people", `People${waiting.length ? ` (${waiting.length})` : ""}`], ["study", "Study"]].map(([k, l]) => (
+            <button key={k} onClick={() => (k === "study" ? router.push("/study") : setTab(k))}
               style={{ background: tab === k ? C.accent : "transparent", color: tab === k ? C.onAccent : C.ink,
                 border: `1px solid ${tab === k ? C.accent : C.line}`, borderRadius: 999, padding: "8px 16px", fontSize: 13.5, fontWeight: 500 }}>
               {l}

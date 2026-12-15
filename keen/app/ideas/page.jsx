@@ -93,6 +93,7 @@ export default function Ideas() {
               {isAdmin ? "Points table" : "My Keen"}
             </button>
             <button onClick={() => router.push("/feed")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>Feed</button>
+            <button onClick={() => router.push("/study")} style={{ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 }}>Study</button>
           </div>
         </div>
 
