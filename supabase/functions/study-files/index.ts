@@ -4,10 +4,24 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const KINDS = ["notes", "mock", "answer_key", "worksheet", "other"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// The Keen site's publish page (/study/drop) calls this from the browser, so it needs CORS.
+// The secret or a short-lived upload token is still required for every request.
+const ORIGINS = ["https://keen-by-alacrity.vercel.app"];
+let cors: Record<string, string> = {};
 const json = (o: unknown, status = 200) =>
-  new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
+  new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
+  const origin = req.headers.get("origin") || "";
+  cors = ORIGINS.includes(origin)
+    ? {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "content-type, x-study-secret",
+        "Vary": "Origin",
+      }
+    : {};
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: ok } = await db.rpc("study_secret_matches", { p: req.headers.get("x-study-secret") || "" });
