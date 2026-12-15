@@ -8,6 +8,10 @@ import { DISPLAY, MONO } from "../../lib/theme";
 
 const UPDATES = [
   {
+    emoji: "\ud83d\udcda", title: "Study tab",
+    body: "All your notes, mock papers and answer keys now live in Keen. Tap Study on My Keen or the Feed to open yours. You only see your own packs, grouped by subject with your next test first, and you can open or save any PDF. Answer keys appear 2 hours after a pack goes up, so try the mock paper first.",
+  },
+  {
     emoji: "\ud83d\udd11", title: "New way to sign in",
     body: "Haroon and Abdullah now have their own usernames and PINs \u2014 no email needed. Ask your teacher if you need one set up too.",
   },
