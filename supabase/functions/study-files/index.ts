@@ -85,6 +85,11 @@ Deno.serve(async (req) => {
   const testDate = get("test_date") || null;
   const visible = get("visible") !== "false";
   const replaces = get("replaces") || null;
+  // Answer keys show by themselves 120 minutes after publishing (database trigger).
+  // reveal_at overrides that: an ISO time, or "never" to keep the file hidden until shown by hand.
+  const revealIn = get("reveal_at");
+  const revealAt = revealIn === "never" ? "infinity" : revealIn || null;
+  if (revealAt && revealAt !== "infinity" && Number.isNaN(Date.parse(revealAt))) return json({ error: "reveal_at must be a time or never" }, 400);
   if (!subject || !title) return json({ error: "subject and title are required" }, 400);
   if (!KINDS.includes(kind)) return json({ error: `kind must be one of ${KINDS.join(", ")}` }, 400);
   if (testDate && !/^\d{4}-\d{2}-\d{2}$/.test(testDate)) return json({ error: "test_date must be YYYY-MM-DD" }, 400);
@@ -102,7 +107,7 @@ Deno.serve(async (req) => {
   if (up.error) return json({ error: `upload failed: ${up.error.message}` }, 500);
 
   const { data: row, error } = await db.from("study_files").insert({
-    student_id: student.id, subject, title, kind, test_date: testDate, visible,
+    student_id: student.id, subject, title, kind, test_date: testDate, visible, ...(revealAt ? { reveal_at: revealAt } : {}),
     storage_path: path, file_name: fileName, size_bytes: bytes.length, created_by: null,
   }).select().single();
   if (error) { await db.storage.from("study").remove([path]); return json({ error: error.message }, 500); }

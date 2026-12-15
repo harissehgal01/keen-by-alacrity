@@ -13,6 +13,17 @@ export const KINDS = [
   { key: "answer_key", label: "Answer key", order: 3 },
   { key: "other", label: "File", order: 4 },
 ];
+// A file shows to the student when it is set visible, or once its reveal time has passed.
+// Answer keys get a reveal time 120 minutes after publishing; "infinity" means kept hidden.
+export const isShown = (f) => !!f.visible || (!!f.reveal_at && Date.parse(f.reveal_at) <= Date.now());
+export function hiddenLabel(f) {
+  const t = f.reveal_at ? Date.parse(f.reveal_at) : NaN;
+  if (Number.isNaN(t)) return "Hidden from student";
+  const d = new Date(t);
+  const sameDay = d.toDateString() === new Date().toDateString();
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return sameDay ? `Shows to student at ${time}` : `Shows to student ${d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })}, ${time}`;
+}
 export const kindLabel = (k) => (KINDS.find((x) => x.key === k) || KINDS[4]).label;
 const kindOrder = (k) => (KINDS.find((x) => x.key === k) || KINDS[4]).order;
 

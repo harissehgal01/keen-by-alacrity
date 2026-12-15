@@ -5,7 +5,7 @@ import { sb } from "../../lib/supabaseClient";
 import { useTheme, Fonts, Lockup, ThemeToggle, Card, Button, Footer } from "../../lib/ui";
 import { DISPLAY, MONO } from "../../lib/theme";
 import {
-  KINDS, guessKind, titleFromName, sizeLabel, testLabel, groupBySubject, openStudyFile, KindBadge, PdfIcon,
+  KINDS, isShown, hiddenLabel, guessKind, titleFromName, sizeLabel, testLabel, groupBySubject, openStudyFile, KindBadge, PdfIcon,
 } from "../../lib/study";
 
 const link = (C) => ({ background: "transparent", color: C.accent, fontSize: 13, fontWeight: 600 });
@@ -192,7 +192,7 @@ function FileRow({ C, f, url, first, isAdmin, subjects, onError, onChanged }) {
 
   const toggleVisible = async () => {
     setBusy(true);
-    const { error } = await sb().from("study_files").update({ visible: !f.visible }).eq("id", f.id);
+    const { error } = await sb().from("study_files").update(isShown(f) ? { visible: false, reveal_at: "infinity" } : { visible: true }).eq("id", f.id);
     setBusy(false);
     if (error) return onError("That didn't save. Try again.");
     onChanged();
@@ -246,7 +246,7 @@ function FileRow({ C, f, url, first, isAdmin, subjects, onError, onChanged }) {
           <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4, flexWrap: "wrap" }}>
             <KindBadge C={C} kind={f.kind} />
             {f.size_bytes ? <span style={{ fontFamily: MONO, fontSize: 11, color: C.muted }}>{sizeLabel(f.size_bytes)}</span> : null}
-            {isAdmin && !f.visible ? <span style={{ fontFamily: MONO, fontSize: 11, color: C.warn }}>Hidden from student</span> : null}
+            {isAdmin && !isShown(f) ? <span style={{ fontFamily: MONO, fontSize: 11, color: C.warn }}>{hiddenLabel(f)}</span> : null}
           </span>
         </OpenLink>
         <OpenLink href={url?.save} onClick={() => open(true)} label={`Download ${f.title}`} style={{ ...small, color: C.muted }}>Save</OpenLink>
@@ -258,7 +258,7 @@ function FileRow({ C, f, url, first, isAdmin, subjects, onError, onChanged }) {
         <div style={{ display: "flex", gap: 14, marginTop: 10, paddingLeft: 42, flexWrap: "wrap" }}>
           <button onClick={editing ? () => setEditing(false) : startEdit} disabled={busy} style={{ ...small, color: C.accent }}>{editing ? "Cancel" : "Edit"}</button>
           <button onClick={() => replaceRef.current?.click()} disabled={busy} style={{ ...small, color: C.accent }}>Replace PDF</button>
-          <button onClick={toggleVisible} disabled={busy} style={{ ...small, color: C.accent }}>{f.visible ? "Hide" : "Show"}</button>
+          <button onClick={toggleVisible} disabled={busy} style={{ ...small, color: C.accent }}>{isShown(f) ? "Hide" : "Show now"}</button>
           <button onClick={remove} disabled={busy} style={{ ...small, color: C.warn, marginLeft: "auto" }}>Delete</button>
           <input ref={replaceRef} type="file" accept="application/pdf,.pdf" style={{ display: "none" }}
             onChange={(e) => { replace(e.target.files?.[0]); e.target.value = ""; }} />
@@ -339,7 +339,7 @@ function Uploader({ C, student, subjects, onDone }) {
       if (up.error) continue;
       const { error } = await sb().from("study_files").insert({
         student_id: student.id, subject: subject.trim(), title: it.title.trim() || titleFromName(it.file.name),
-        kind: it.kind, test_date: testDate || null, storage_path: path, file_name: it.file.name, size_bytes: it.file.size, visible: !hidden,
+        kind: it.kind, test_date: testDate || null, storage_path: path, file_name: it.file.name, size_bytes: it.file.size, ...(hidden ? { visible: false, reveal_at: "infinity" } : {}),
       });
       if (error) { await sb().storage.from("study").remove([path]); continue; }
       ok++;
@@ -385,7 +385,7 @@ function Uploader({ C, student, subjects, onDone }) {
           ))}
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, color: C.muted }}>
             <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
-            Keep hidden from {student.name} for now
+            Keep hidden from {student.name} for now (answer keys show by themselves 2 hours after upload)
           </label>
           <div style={{ display: "flex", gap: 8 }}>
             <Button C={C} onClick={upload} disabled={busy} style={{ padding: "10px 18px", fontSize: 14, opacity: busy ? 0.6 : 1 }}>

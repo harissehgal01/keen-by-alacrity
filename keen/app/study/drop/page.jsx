@@ -37,7 +37,7 @@ export default function Drop() {
     let ok = 0, bad = 0;
     for (const it of items) {
       const fd = new FormData();
-      for (const k of ["student", "subject", "title", "kind", "test_date", "visible", "replaces"]) {
+      for (const k of ["student", "subject", "title", "kind", "test_date", "visible", "replaces", "reveal_at"]) {
         if (it[k] !== undefined && it[k] !== null && it[k] !== "") fd.append(k, String(it[k]));
       }
       fd.append("file", it.blob, it.file_name || "file.pdf");
