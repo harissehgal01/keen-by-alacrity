@@ -25,7 +25,8 @@ export default function Login() {
     if (lookupErr || !loginEmail) { setBusy(false); return setErr("That username isn't set up yet. Check with your teacher."); }
     const { error } = await sb().auth.signInWithPassword({ email: loginEmail, password: p });
     setBusy(false);
-    if (error) setErr("Username or PIN is wrong. Check with your teacher.");
+    if (error && /banned/i.test(error.message)) setErr("Your Keen access has ended. Thank you for being part of Keen.");
+    else if (error) setErr("Username or PIN is wrong. Check with your teacher.");
     else window.location.href = "/";
   };
 
@@ -42,7 +43,9 @@ export default function Login() {
     });
     setBusy(false);
     if (!error) return setSent(true);
-    if (/rate|limit|too many/i.test(error.message)) {
+    if (/banned/i.test(error.message)) {
+      setErr("Your Keen access has ended. Thank you for being part of Keen.");
+    } else if (/rate|limit|too many/i.test(error.message)) {
       setErr("Too many sign-in emails have gone out in the last hour. Use Continue with Google instead, or try again shortly.");
     } else if (/signups not allowed|not found|invalid/i.test(error.message)) {
       setErr("No account found for that address. Register first.");

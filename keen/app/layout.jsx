@@ -1,3 +1,4 @@
+import AccessGate from "../lib/accessGate";
 export const metadata = {
   title: "Keen by Alacrity",
   description: "Points and attendance for Alacrity Designs students.",
@@ -19,7 +20,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0 }}>{children}</body>
+      <body style={{ margin: 0 }}><AccessGate />{children}</body>
     </html>
   );
 }
